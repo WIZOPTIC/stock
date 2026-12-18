@@ -51,15 +51,17 @@ h1{font-size:20px; font-weight:800; margin:0; letter-spacing:-.02em; color:var(-
 .cards{display:grid; gap:8px}
 .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:4px 10px 6px}
 .cbody{border-top:1px solid var(--line)}
-.row{display:grid; grid-template-columns:34px minmax(40px,1fr) 104px; column-gap:6px; align-items:center; min-height:54px}
-.n{font-size:14.5px; font-weight:800; color:var(--text); text-align:center; padding-right:2px}
+.row{display:flex; align-items:center; gap:10px; min-height:54px}
+.nwrap{display:flex; flex-direction:column; align-items:center; justify-content:center; width:34px; flex:none}
+.nlab{font-size:9.5px; font-weight:700; color:var(--faint); letter-spacing:-.02em; line-height:1; margin-bottom:2px}
+.n{font-size:15px; font-weight:800; color:var(--text); line-height:1.1}
 .t{font-size:12px; font-weight:700; color:var(--quiet); text-align:center; white-space:nowrap}
 .ghead{display:flex; align-items:center; gap:8px; padding:10px 4px 9px}
 .gt{font-size:13px; font-weight:700; color:var(--quiet); flex:none; line-height:1}
 .gm{font-size:21px; font-weight:800; letter-spacing:-.03em; color:var(--text); white-space:nowrap; line-height:1}
 .gsum{margin-left:auto; font-size:14px; font-weight:800; color:var(--green); line-height:1}
 .gsum.zero{color:var(--faint); font-weight:700}
-.cin{width:100%; height:42px; border:0; border-radius:10px; background:var(--fill); color:var(--text); font:inherit; font-size:15px; font-weight:700; text-align:center; padding:0 4px; outline:0; min-width:0}
+.cin{width:74px; flex:none; height:40px; border:0; border-radius:10px; background:var(--fill); color:var(--text); font:inherit; font-size:15px; font-weight:700; text-align:center; padding:0 4px; outline:0; min-width:0}
 .cin::placeholder{color:var(--faint); font-weight:400; font-size:13px}
 .cin:focus{box-shadow:0 0 0 2px var(--key)}
 .step{width:26px; height:46px; border:0; border-radius:10px; background:transparent; color:var(--quiet); font-size:17px; line-height:1; cursor:pointer; transition:transform .12s ease-out, opacity .12s; touch-action:manipulation; user-select:none; padding:0}
@@ -68,12 +70,12 @@ h1{font-size:20px; font-weight:800; margin:0; letter-spacing:-.02em; color:var(-
 .num{width:44px; height:46px; border:0; border-radius:10px; background:transparent; color:var(--text); font:inherit; font-size:22px; font-weight:800; text-align:center; padding:0; -moz-appearance:textfield; appearance:textfield}
 .num::-webkit-outer-spin-button,.num::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
 .num:focus{outline:none; background:var(--fill); box-shadow:0 0 0 2px var(--key)}
-.qty{display:flex; align-items:center; justify-content:flex-end; gap:0}
+.qty{display:flex; align-items:center; justify-content:flex-end; gap:0; margin-left:auto; flex:none}
 .zero{color:var(--faint)}
 .empty{text-align:center; color:var(--quiet); padding:48px 16px; font-size:15px; display:none}
 .hint{font-size:13px; color:var(--faint); padding:12px 18px 0; line-height:1.5; max-width:760px; margin:0 auto}
 @media (min-width:760px){
-  .colhead,.row{grid-template-columns:56px minmax(90px,1fr) 150px; column-gap:10px}
+  .cin{width:110px}
   .colhead{padding:0 18px}
   .card{padding:6px 18px}
   .gm{font-size:24px}
@@ -213,7 +215,7 @@ function makeRow(it, showModel, onChange){
   const row = document.createElement('div');
   row.className = 'row';
   row.innerHTML =
-    '<span class="n"></span>' +
+    '<span class="nwrap"><span class="nlab">고유</span><span class="n"></span></span>' +
     '<input class="cin" type="text" autocomplete="off" placeholder="입력" aria-label="컬러번호">' +
     '<div class="qty">' +
       '<button class="step minus" aria-label="줄이기">−</button>' +
