@@ -33,38 +33,38 @@ body{
 .top-row{display:flex; align-items:center; justify-content:space-between; gap:8px; max-width:760px; margin:0 auto 10px; padding:0 4px}
 h1{font-size:20px; font-weight:800; margin:0; letter-spacing:-.02em}
 .bk-btns{display:flex; gap:6px; flex:none}
-.bk{height:34px; padding:0 11px; border:0; border-radius:10px; background:var(--card); color:var(--text); font:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap}
+.bk{height:36px; padding:0 12px; border:0; border-radius:10px; background:var(--card); color:var(--text); font:inherit; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap}
 .bk:active{transform:scale(.96)}
 .search{display:flex; align-items:center; gap:8px; background:var(--card); border-radius:14px; padding:0 14px; height:48px; max-width:760px; margin:0 auto}
-.search input{flex:1; border:0; outline:0; background:transparent; color:var(--text); font:inherit; font-size:17px; min-width:0}
+.search input{flex:1; border:0; outline:0; background:transparent; color:var(--text); font:inherit; font-size:18px; min-width:0}
 .search input::placeholder{color:var(--faint)}
 .search:focus-within{box-shadow:0 0 0 2px var(--key)}
 .clear{border:0; background:var(--fill); color:var(--quiet); width:32px; height:32px; border-radius:50%; font-size:16px; line-height:1; display:none; cursor:pointer}
 .clear.on{display:block}
-.meta{display:flex; justify-content:space-between; font-size:13px; color:var(--quiet); margin:10px auto 0; max-width:760px; padding:0 16px}
-.wrap{padding:4px 10px 0; max-width:780px; margin:0 auto}
-.colhead{display:grid; grid-template-columns:40px 38px minmax(48px,1fr) 42px 104px; column-gap:4px; padding:0 14px; font-size:11px; color:var(--quiet); font-weight:600; height:30px; align-items:center; text-align:center}
+.meta{display:flex; justify-content:space-between; font-size:14px; color:var(--quiet); margin:10px auto 0; max-width:760px; padding:0 16px}
+.wrap{padding:4px 6px 0; max-width:780px; margin:0 auto}
+.colhead{display:grid; grid-template-columns:44px 36px minmax(48px,1fr) 48px 110px; column-gap:4px; padding:0 14px; font-size:12.5px; color:var(--quiet); font-weight:600; height:30px; align-items:center; text-align:center}
 .colhead .mcol{text-align:left; padding-left:4px}
 .colhead .q{text-align:right; padding-right:4px}
 .cards{display:grid; gap:8px}
-.card{background:var(--card); border-radius:18px; padding:6px 14px}
-.row{display:grid; grid-template-columns:40px 38px minmax(48px,1fr) 42px 104px; column-gap:4px; align-items:center; min-height:52px}
-.n{font-size:13px; font-weight:800; color:var(--text); text-align:center}
-.t{font-size:11px; font-weight:700; color:var(--quiet); text-align:center; white-space:nowrap}
-.m{font-size:16px; font-weight:800; letter-spacing:-.01em; color:var(--text); padding-left:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.cin{width:100%; height:40px; border:0; border-radius:10px; background:var(--fill); color:var(--text); font:inherit; font-size:14px; font-weight:700; text-align:center; padding:0 4px; outline:0; min-width:0}
-.cin::placeholder{color:var(--faint); font-weight:400; font-size:12px}
+.card{background:var(--card); border-radius:18px; padding:6px 10px}
+.row{display:grid; grid-template-columns:44px 36px minmax(48px,1fr) 48px 110px; column-gap:4px; align-items:center; min-height:58px}
+.n{font-size:15px; font-weight:800; color:var(--text); text-align:center}
+.t{font-size:12.5px; font-weight:700; color:var(--quiet); text-align:center; white-space:nowrap}
+.m{font-size:19px; font-weight:800; letter-spacing:-.01em; color:var(--text); padding-left:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cin{width:100%; height:44px; border:0; border-radius:10px; background:var(--fill); color:var(--text); font:inherit; font-size:16px; font-weight:700; text-align:center; padding:0 4px; outline:0; min-width:0}
+.cin::placeholder{color:var(--faint); font-weight:400; font-size:13px}
 .cin:focus{box-shadow:0 0 0 2px var(--key)}
 .qty{display:flex; align-items:center; justify-content:flex-end; gap:2px}
-.step{width:32px; height:44px; border:0; border-radius:10px; background:var(--fill); color:var(--text); font-size:18px; line-height:1; cursor:pointer; transition:transform .12s ease-out, opacity .12s; touch-action:manipulation; user-select:none; padding:0}
+.step{width:32px; height:48px; border:0; border-radius:10px; background:var(--fill); color:var(--text); font-size:20px; line-height:1; cursor:pointer; transition:transform .12s ease-out, opacity .12s; touch-action:manipulation; user-select:none; padding:0}
 .step:active{transform:scale(.94)}
 .step:disabled{opacity:.35}
-.num{width:32px; height:44px; border:0; border-radius:10px; background:var(--fill); color:var(--text); font:inherit; font-size:14px; font-weight:800; text-align:center; padding:0; -moz-appearance:textfield; appearance:textfield}
+.num{width:34px; height:48px; border:0; border-radius:10px; background:var(--fill); color:var(--text); font:inherit; font-size:17px; font-weight:800; text-align:center; padding:0; -moz-appearance:textfield; appearance:textfield}
 .num::-webkit-outer-spin-button,.num::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
 .num:focus{outline:none; box-shadow:0 0 0 2px var(--key)}
 .zero{color:var(--faint)}
 .empty{text-align:center; color:var(--quiet); padding:48px 16px; font-size:15px; display:none}
-.hint{font-size:12px; color:var(--faint); padding:12px 18px 0; line-height:1.5; max-width:760px; margin:0 auto}
+.hint{font-size:13px; color:var(--faint); padding:12px 18px 0; line-height:1.5; max-width:760px; margin:0 auto}
 @media (min-width:760px){
   .colhead,.row{grid-template-columns:56px 56px minmax(90px,1fr) 80px 140px; column-gap:10px}
   .colhead{padding:0 18px}
