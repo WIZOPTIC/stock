@@ -45,15 +45,20 @@ h1{font-size:20px; font-weight:800; margin:0; letter-spacing:-.02em; color:var(-
 .clear.on{display:block}
 .meta{display:flex; justify-content:space-between; font-size:14px; color:var(--quiet); margin:10px auto 0; max-width:760px; padding:0 16px}
 .wrap{padding:4px 6px 0; max-width:780px; margin:0 auto}
-.colhead{display:grid; grid-template-columns:38px 34px 78px minmax(40px,1fr) 100px; column-gap:4px; padding:0 14px; font-size:12.5px; color:var(--quiet); font-weight:600; height:30px; align-items:center; text-align:center}
+.colhead{display:grid; grid-template-columns:34px minmax(40px,1fr) 104px; column-gap:6px; padding:0 14px; font-size:12.5px; color:var(--quiet); font-weight:600; height:30px; align-items:center; text-align:center}
 .colhead .mcol{text-align:left; padding-left:4px}
 .colhead .q{text-align:right; padding-right:4px}
 .cards{display:grid; gap:8px}
-.card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:6px 10px}
-.row{display:grid; grid-template-columns:38px 34px 78px minmax(40px,1fr) 100px; column-gap:4px; align-items:center; min-height:58px}
-.n{font-size:14.5px; font-weight:800; color:var(--text); text-align:center}
+.card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:4px 10px 6px}
+.cbody{border-top:1px solid var(--line)}
+.row{display:grid; grid-template-columns:34px minmax(40px,1fr) 104px; column-gap:6px; align-items:center; min-height:56px}
+.n{font-size:14.5px; font-weight:800; color:var(--text); text-align:center; padding-right:2px}
 .t{font-size:12px; font-weight:700; color:var(--quiet); text-align:center; white-space:nowrap}
-.m{font-size:19px; font-weight:800; letter-spacing:-.03em; color:var(--text); padding-left:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ghead{display:flex; align-items:baseline; gap:8px; padding:12px 4px 10px}
+.gt{font-size:12px; font-weight:700; color:var(--quiet); flex:none}
+.gm{font-size:22px; font-weight:800; letter-spacing:-.03em; color:var(--text); white-space:nowrap}
+.gsum{margin-left:auto; font-size:14px; font-weight:800; color:var(--green)}
+.gsum.zero{color:var(--faint); font-weight:700}
 .cin{width:100%; height:44px; border:0; border-radius:10px; background:var(--fill); color:var(--text); font:inherit; font-size:16px; font-weight:700; text-align:center; padding:0 4px; outline:0; min-width:0}
 .cin::placeholder{color:var(--faint); font-weight:400; font-size:13px}
 .cin:focus{box-shadow:0 0 0 2px var(--key)}
@@ -68,13 +73,12 @@ h1{font-size:20px; font-weight:800; margin:0; letter-spacing:-.02em; color:var(-
 .empty{text-align:center; color:var(--quiet); padding:48px 16px; font-size:15px; display:none}
 .hint{font-size:13px; color:var(--faint); padding:12px 18px 0; line-height:1.5; max-width:760px; margin:0 auto}
 @media (min-width:760px){
-  .colhead,.row{grid-template-columns:56px 56px minmax(90px,1fr) 80px 140px; column-gap:10px}
+  .colhead,.row{grid-template-columns:56px minmax(90px,1fr) 150px; column-gap:10px}
   .colhead{padding:0 18px}
   .card{padding:6px 18px}
-  .m{font-size:17px}
+  .gm{font-size:24px}
   .cin{font-size:15px}
   .n{font-size:15px}
-  .t{font-size:13px}
 }
 @media (min-width:960px){
   .top-row,.search,.meta,.wrap,.hint{max-width:1120px}
@@ -120,7 +124,7 @@ h1{font-size:20px; font-weight:800; margin:0; letter-spacing:-.02em; color:var(-
 </div>
 <div class="meta"><span id="cnt"></span><span id="tot"></span></div>
 <div class="wrap">
-  <div class="colhead"><span>고유번호</span><span>종류</span><span class="mcol">모델번호</span><span>컬러</span><span class="q">수량</span></div>
+  <div class="colhead"><span>고유번호</span><span>컬러</span><span class="q">수량</span></div>
   <div class="cards" id="cards"></div>
 </div>
 <div class="empty" id="empty">검색 결과가 없어요.</div>
@@ -206,13 +210,11 @@ function summary(){
   tot.textContent = '총 ' + t + '개';
 }
 
-function makeRow(it, showModel){
+function makeRow(it, showModel, onChange){
   const row = document.createElement('div');
   row.className = 'row';
   row.innerHTML =
     '<span class="n"></span>' +
-    '<span class="t"></span>' +
-    '<span class="m"></span>' +
     '<input class="cin" type="text" autocomplete="off" placeholder="입력" aria-label="컬러번호">' +
     '<div class="qty">' +
       '<button class="step minus" aria-label="줄이기">−</button>' +
@@ -220,10 +222,6 @@ function makeRow(it, showModel){
       '<button class="step plus" aria-label="늘리기">＋</button>' +
     '</div>';
   row.querySelector('.n').textContent = it.n;
-  row.querySelector('.t').textContent = it.t || '';
-  if (showModel){
-    row.querySelector('.m').textContent = it.m || '(미기재)';
-  }
   const cin = row.querySelector('.cin');
   cin.value = getCol(it.k);
   cin.addEventListener('input', ()=>{ setCol(it.k, cin.value.trim()); });
@@ -238,8 +236,8 @@ function makeRow(it, showModel){
     num.classList.toggle('zero', v === 0);
     minus.disabled = v === 0;
   };
-  minus.addEventListener('click', ()=>{ setQty(it.k, getQty(it.k) - 1); paint(); summary(); });
-  plus.addEventListener('click', ()=>{ setQty(it.k, getQty(it.k) + 1); paint(); summary(); });
+  minus.addEventListener('click', ()=>{ setQty(it.k, getQty(it.k) - 1); paint(); summary(); onChange(); });
+  plus.addEventListener('click', ()=>{ setQty(it.k, getQty(it.k) + 1); paint(); summary(); onChange(); });
   num.addEventListener('focus', ()=>{ num.select(); });
   num.addEventListener('input', ()=>{
     if (num.value === '') return;
@@ -249,6 +247,7 @@ function makeRow(it, showModel){
     num.classList.toggle('zero', getQty(it.k) === 0);
     minus.disabled = getQty(it.k) === 0;
     summary();
+    onChange();
   });
   num.addEventListener('blur', ()=>{ num.value = getQty(it.k); });
   num.addEventListener('keydown', (e)=>{ if (e.key === 'Enter') num.blur(); });
@@ -259,9 +258,26 @@ function makeRow(it, showModel){
 function makeCard(g){
   const card = document.createElement('div');
   card.className = 'card';
-  g.items.forEach((it, idx)=>{
-    card.appendChild(makeRow(it, idx === 0));
+  const type = (g.items[0] && g.items[0].t) || '';
+  const head = document.createElement('div');
+  head.className = 'ghead';
+  head.innerHTML = '<span class="gt"></span><span class="gm"></span><span class="gsum"></span>';
+  head.querySelector('.gt').textContent = type;
+  head.querySelector('.gm').textContent = g.m || '(미기재)';
+  const sumEl = head.querySelector('.gsum');
+  const paintSum = ()=>{
+    const t = g.items.reduce((a, it)=>a + getQty(it.k), 0);
+    sumEl.textContent = t ? (t + '개') : '0개';
+    sumEl.classList.toggle('zero', t === 0);
+  };
+  paintSum();
+  card.appendChild(head);
+  const body = document.createElement('div');
+  body.className = 'cbody';
+  g.items.forEach((it)=>{
+    body.appendChild(makeRow(it, false, paintSum));
   });
+  card.appendChild(body);
   return card;
 }
 
