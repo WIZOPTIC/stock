@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>안경테 재고</title>
+<style>
+:root{
+  --ground:#F6F7F9; --card:#FFFFFF; --fill:#F3F4F6;
+  --text:#111214; --quiet:#6B7078; --faint:#9AA0A8;
+  --key:#111214; --on-key:#FFFFFF; --red:#C0392B;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --ground:#101114; --card:#1B1D22; --fill:rgb(255 255 255 / .07);
+    --text:#F4F5F7; --quiet:#B6BAC4; --faint:#7E8490; --key:#F4F5F7; --on-key:#111214; --red:#FF6B5B; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ground); color:var(--text);
+  font-family:Pretendard, system-ui, sans-serif; font-variant-numeric:tabular-nums;
+  word-break:keep-all; -webkit-tap-highlight-color:transparent;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
+}
+.top{position:sticky; top:0; z-index:5; background:var(--ground); padding:14px 12px 8px}
+.top-row{display:flex; align-items:center; justify-content:space-between; gap:8px; max-width:760px; margin:0 auto 10px; padding:0 4px}
+h1{font-size:20px; font-weight:800; margin:0; letter-spacing:-.02em}
+.bk-btns{display:flex; gap:6px; flex:none}
+.bk{height:34px; padding:0 11px; border:0; border-radius:10px; background:var(--card); color:var(--text); font:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap}
+.bk:active{transform:scale(.96)}
+.search{display:flex; align-items:center; gap:8px; background:var(--card); border-radius:14px; padding:0 14px; height:48px; max-width:760px; margin:0 auto}
+.search input{flex:1; border:0; outline:0; background:transparent; color:var(--text); font:inherit; font-size:17px; min-width:0}
+.search input::placeholder{color:var(--faint)}
+.search:focus-within{box-shadow:0 0 0 2px var(--key)}
+.clear{border:0; background:var(--fill); color:var(--quiet); width:32px; height:32px; border-radius:50%; font-size:16px; line-height:1; display:none; cursor:pointer}
+.clear.on{display:block}
+.meta{display:flex; justify-content:space-between; font-size:13px; color:var(--quiet); margin:10px auto 0; max-width:760px; padding:0 16px}
+.wrap{padding:4px 10px 0; max-width:780px; margin:0 auto}
+.colhead{display:grid; grid-template-columns:40px 38px minmax(48px,1fr) 42px 104px; column-gap:4px; padding:0 14px; font-size:11px; color:var(--quiet); font-weight:600; height:30px; align-items:center; text-align:center}
+.colhead .mcol{text-align:left; padding-left:4px}
+.colhead .q{text-align:right; padding-right:4px}
+.cards{display:grid; gap:8px}
+.card{background:var(--card); border-radius:18px; padding:6px 14px}
+.row{display:grid; grid-template-columns:40px 38px minmax(48px,1fr) 42px 104px; column-gap:4px; align-items:center; min-height:52px}
+.n{font-size:13px; font-weight:800; color:var(--text); text-align:center}
+.t{font-size:11px; font-weight:700; color:var(--quiet); text-align:center; white-space:nowrap}
+.m{font-size:16px; font-weight:800; letter-spacing:-.01em; color:var(--text); padding-left:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cin{width:100%; height:40px; border:0; border-radius:10px; background:var(--fill); color:var(--text); font:inherit; font-size:14px; font-weight:700; text-align:center; padding:0 4px; outline:0; min-width:0}
+.cin::placeholder{color:var(--faint); font-weight:400; font-size:12px}
+.cin:focus{box-shadow:0 0 0 2px var(--key)}
+.qty{display:flex; align-items:center; justify-content:flex-end; gap:2px}
+.step{width:32px; height:44px; border:0; border-radius:10px; background:var(--fill); color:var(--text); font-size:18px; line-height:1; cursor:pointer; transition:transform .12s ease-out, opacity .12s; touch-action:manipulation; user-select:none; padding:0}
+.step:active{transform:scale(.94)}
+.step:disabled{opacity:.35}
+.num{width:32px; height:44px; border:0; border-radius:10px; background:var(--fill); color:var(--text); font:inherit; font-size:14px; font-weight:800; text-align:center; padding:0; -moz-appearance:textfield; appearance:textfield}
+.num::-webkit-outer-spin-button,.num::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+.num:focus{outline:none; box-shadow:0 0 0 2px var(--key)}
+.zero{color:var(--faint)}
+.empty{text-align:center; color:var(--quiet); padding:48px 16px; font-size:15px; display:none}
+.hint{font-size:12px; color:var(--faint); padding:12px 18px 0; line-height:1.5; max-width:760px; margin:0 auto}
+@media (min-width:760px){
+  .colhead,.row{grid-template-columns:56px 56px minmax(90px,1fr) 80px 140px; column-gap:10px}
+  .colhead{padding:0 18px}
+  .card{padding:6px 18px}
+  .m{font-size:17px}
+  .cin{font-size:15px}
+  .n{font-size:15px}
+  .t{font-size:13px}
+}
+@media (min-width:960px){
+  .top-row,.search,.meta,.wrap,.hint{max-width:1120px}
+  .cards{grid-template-columns:1fr 1fr; align-items:start}
+}
+.fab{position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); transform:translateX(-50%); min-height:52px; padding:0 26px; border:0; border-radius:999px; background:var(--key); color:var(--on-key); font:inherit; font-size:16px; font-weight:800; box-shadow:0 8px 28px rgb(0 0 0 / .18); cursor:pointer; z-index:6}
+.fab:active{transform:translateX(-50%) scale(.97)}
+.backdrop{position:fixed; inset:0; background:rgb(0 0 0 / .4); z-index:10; display:none}
+.backdrop.on{display:block}
+.sheet{position:fixed; left:0; right:0; bottom:0; z-index:11; background:var(--card); border-radius:22px 22px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); transform:translateY(110%); transition:transform .18s ease-out; max-width:520px; margin:0 auto}
+.sheet.on{transform:translateY(0)}
+.sheet h2{font-size:19px; font-weight:800; margin:0 0 14px}
+.field{display:block; margin-bottom:12px}
+.field span{display:block; font-size:13px; color:var(--quiet); font-weight:600; margin-bottom:6px}
+.field input{width:100%; height:48px; border:0; border-radius:12px; background:var(--fill); color:var(--text); font:inherit; font-size:17px; padding:0 14px; outline:0}
+.field input:focus{box-shadow:0 0 0 2px var(--key)}
+.field select{width:100%; height:48px; border:0; border-radius:12px; background:var(--fill); color:var(--text); font:inherit; font-size:17px; padding:0 14px; outline:0}
+.field select:focus{box-shadow:0 0 0 2px var(--key)}
+.frow{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.acts{display:flex; gap:10px; margin-top:6px}
+.acts button{flex:1; height:50px; border:0; border-radius:14px; font:inherit; font-size:16px; font-weight:800; cursor:pointer}
+.cancel{background:var(--fill); color:var(--text)}
+.save{background:var(--key); color:var(--on-key)}
+.err{color:var(--red); font-size:13px; font-weight:600; margin:-4px 0 10px; min-height:18px}
+.toast{position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:var(--key); color:var(--on-key); font-size:14px; font-weight:700; padding:10px 16px; border-radius:999px; opacity:0; pointer-events:none; transition:opacity .16s; z-index:7}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="top-row">
+    <h1>안경테 재고 현황판</h1>
+    <div class="bk-btns">
+      <button class="bk" id="bkSave" type="button">백업 저장</button>
+      <button class="bk" id="bkLoad" type="button">불러오기</button>
+      <input id="bkFile" type="file" accept=".json,application/json" style="display:none">
+    </div>
+  </div>
+  <div class="search">
+    <input id="q" type="text" inputmode="numeric" autocomplete="off" placeholder="모델번호 또는 고유번호 검색  예) 30136" aria-label="검색">
+    <button class="clear" id="clr" aria-label="지우기">✕</button>
+  </div>
+</div>
+<div class="meta"><span id="cnt"></span><span id="tot"></span></div>
+<div class="wrap">
+  <div class="colhead"><span>고유번호</span><span>종류</span><span class="mcol">모델번호</span><span>컬러</span><span class="q">수량</span></div>
+  <div class="cards" id="cards"></div>
+</div>
+<div class="empty" id="empty">검색 결과가 없어요.</div>
+<div class="hint">모델번호는 모델마다 한 번만 보여요. 컬러번호와 수량을 입력하면 바로 저장됩니다.</div>
+<button class="fab" id="fab">＋ 상품 추가</button>
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="상품 추가">
+  <h2>상품 추가</h2>
+  <div class="frow">
+    <label class="field"><span>고유번호</span><input id="fNo" type="text" inputmode="numeric" autocomplete="off" placeholder="예) 156"></label>
+    <label class="field"><span>모델번호</span><input id="fModel" type="text" inputmode="numeric" autocomplete="off" placeholder="예) 30136"></label>
+  </div>
+  <label class="field"><span>종류</span>
+    <select id="fType">
+      <option value="메탈">메탈</option>
+      <option value="하금">하금</option>
+      <option value="TR">TR</option>
+      <option value="울템">울템</option>
+    </select>
+  </label>
+  <div class="frow">
+    <label class="field"><span>컬러번호</span><input id="fColor" type="text" autocomplete="off" placeholder="예) C1"></label>
+    <label class="field"><span>수량</span><input id="fQty" type="number" inputmode="numeric" min="0" value="0"></label>
+  </div>
+  <div class="err" id="err" style="color:var(--quiet)"></div>
+  <div class="acts">
+    <button class="cancel" id="fCancel" type="button">취소</button>
+    <button class="save" id="fSave" type="button">추가</button>
+  </div>
+</div>
+<div class="toast" id="toast">저장됨</div>
+<script>
+const BASE = [{"k": 1, "n": "1", "m": "00039", "g": "가", "t": "메탈"}, {"k": 2, "n": "2", "m": "00113", "g": "가", "t": "메탈"}, {"k": 3, "n": "3", "m": "00113", "g": "가", "t": "메탈"}, {"k": 4, "n": "4", "m": "00113", "g": "가", "t": "메탈"}, {"k": 5, "n": "5", "m": "00134", "g": "가", "t": "메탈"}, {"k": 6, "n": "6", "m": "00134", "g": "가", "t": "메탈"}, {"k": 7, "n": "7", "m": "02504", "g": "가", "t": "메탈"}, {"k": 8, "n": "18", "m": "23095", "g": "가", "t": "메탈"}, {"k": 9, "n": "9", "m": "00622", "g": "가", "t": "메탈"}, {"k": 10, "n": "10", "m": "00622", "g": "가", "t": "메탈"}, {"k": 11, "n": "11", "m": "02505", "g": "가", "t": "메탈"}, {"k": 12, "n": "12", "m": "02505", "g": "가", "t": "메탈"}, {"k": 13, "n": "13", "m": "02505", "g": "가", "t": "메탈"}, {"k": 14, "n": "15", "m": "00495", "g": "가", "t": "메탈"}, {"k": 15, "n": "16", "m": "00495", "g": "가", "t": "메탈"}, {"k": 16, "n": "17", "m": "00506", "g": "가", "t": "메탈"}, {"k": 17, "n": "19", "m": "19613", "g": "가", "t": "메탈"}, {"k": 18, "n": "20", "m": "19613", "g": "가", "t": "메탈"}, {"k": 19, "n": "21", "m": "30136", "g": "가", "t": "메탈"}, {"k": 20, "n": "22", "m": "30136", "g": "가", "t": "메탈"}, {"k": 21, "n": "23", "m": "30137", "g": "가", "t": "메탈"}, {"k": 22, "n": "24", "m": "30137", "g": "가", "t": "메탈"}, {"k": 23, "n": "26", "m": "00669", "g": "가", "t": "메탈"}, {"k": 24, "n": "27", "m": "00669", "g": "가", "t": "메탈"}, {"k": 25, "n": "28", "m": "00669", "g": "가", "t": "메탈"}, {"k": 26, "n": "31", "m": "82491", "g": "가", "t": "메탈"}, {"k": 27, "n": "32", "m": "82491", "g": "가", "t": "메탈"}, {"k": 28, "n": "33", "m": "82496", "g": "가", "t": "메탈"}, {"k": 29, "n": "34", "m": "82496", "g": "가", "t": "메탈"}, {"k": 30, "n": "35", "m": "82496", "g": "가", "t": "메탈"}, {"k": 31, "n": "38", "m": "00571", "g": "가", "t": "메탈"}, {"k": 32, "n": "39", "m": "00571", "g": "가", "t": "메탈"}, {"k": 33, "n": "40", "m": "00571", "g": "가", "t": "메탈"}, {"k": 34, "n": "43", "m": "2122", "g": "가", "t": "메탈"}, {"k": 35, "n": "44", "m": "2122", "g": "가", "t": "메탈"}, {"k": 36, "n": "45", "m": "50220", "g": "가", "t": "메탈"}, {"k": 37, "n": "46", "m": "50220", "g": "가", "t": "메탈"}, {"k": 38, "n": "47", "m": "00223", "g": "가", "t": "메탈"}, {"k": 39, "n": "48", "m": "00223", "g": "가", "t": "메탈"}, {"k": 40, "n": "49", "m": "00223", "g": "가", "t": "메탈"}, {"k": 41, "n": "51", "m": "00583", "g": "가", "t": "메탈"}, {"k": 42, "n": "52", "m": "00583", "g": "가", "t": "메탈"}, {"k": 43, "n": "53", "m": "02512", "g": "가", "t": "메탈"}, {"k": 44, "n": "54", "m": "02512", "g": "가", "t": "메탈"}, {"k": 45, "n": "55", "m": "50119", "g": "가", "t": "메탈"}, {"k": 46, "n": "56", "m": "50119", "g": "가", "t": "메탈"}, {"k": 47, "n": "57", "m": "50119", "g": "가", "t": "메탈"}, {"k": 48, "n": "58", "m": "23113", "g": "가", "t": "메탈"}, {"k": 49, "n": "59", "m": "23113", "g": "가", "t": "메탈"}, {"k": 50, "n": "1", "m": "10193", "g": "나", "t": "하금"}, {"k": 51, "n": "2", "m": "10193", "g": "나", "t": "하금"}, {"k": 52, "n": "3", "m": "10193", "g": "나", "t": "하금"}, {"k": 53, "n": "63", "m": "10222", "g": "나", "t": "하금"}, {"k": 54, "n": "64", "m": "10222", "g": "나", "t": "하금"}, {"k": 55, "n": "7", "m": "10914", "g": "나", "t": "하금"}, {"k": 56, "n": "8", "m": "1382", "g": "나", "t": "하금"}, {"k": 57, "n": "9", "m": "1382", "g": "나", "t": "하금"}, {"k": 58, "n": "10", "m": "1382", "g": "나", "t": "하금"}, {"k": 59, "n": "11", "m": "1382", "g": "나", "t": "하금"}, {"k": 60, "n": "12", "m": "14118", "g": "나", "t": "하금"}, {"k": 61, "n": "13", "m": "14118", "g": "나", "t": "하금"}, {"k": 62, "n": "14", "m": "82617", "g": "나", "t": "하금"}, {"k": 63, "n": "15", "m": "82617", "g": "나", "t": "하금"}, {"k": 64, "n": "16", "m": "82617", "g": "나", "t": "하금"}, {"k": 65, "n": "17", "m": "7402", "g": "나", "t": "하금"}, {"k": 66, "n": "18", "m": "20280", "g": "나", "t": "하금"}, {"k": 67, "n": "19", "m": "20280", "g": "나", "t": "하금"}, {"k": 68, "n": "20", "m": "509119", "g": "나", "t": "하금"}, {"k": 69, "n": "22", "m": "30193", "g": "나", "t": "하금"}, {"k": 70, "n": "23", "m": "30193", "g": "나", "t": "하금"}, {"k": 71, "n": "24", "m": "30193", "g": "나", "t": "하금"}, {"k": 72, "n": "26", "m": "3570", "g": "나", "t": "하금"}, {"k": 73, "n": "27", "m": "3570", "g": "나", "t": "하금"}, {"k": 74, "n": "28", "m": "3570", "g": "나", "t": "하금"}, {"k": 75, "n": "29", "m": "3570", "g": "나", "t": "하금"}, {"k": 76, "n": "30", "m": "3570", "g": "나", "t": "하금"}, {"k": 77, "n": "31", "m": "3570", "g": "나", "t": "하금"}, {"k": 78, "n": "32", "m": "3570", "g": "나", "t": "하금"}, {"k": 79, "n": "35", "m": "6118", "g": "나", "t": "하금"}, {"k": 80, "n": "36", "m": "6118", "g": "나", "t": "하금"}, {"k": 81, "n": "40", "m": "6175", "g": "나", "t": "하금"}, {"k": 82, "n": "41", "m": "6175", "g": "나", "t": "하금"}, {"k": 83, "n": "42", "m": "6175", "g": "나", "t": "하금"}, {"k": 84, "n": "43", "m": "6175", "g": "나", "t": "하금"}, {"k": 85, "n": "44", "m": "6175", "g": "나", "t": "하금"}, {"k": 86, "n": "45", "m": "6175", "g": "나", "t": "하금"}, {"k": 87, "n": "46", "m": "6267", "g": "나", "t": "하금"}, {"k": 88, "n": "50", "m": "9030", "g": "나", "t": "하금"}, {"k": 89, "n": "52", "m": "9030", "g": "나", "t": "하금"}, {"k": 90, "n": "53", "m": "9535", "g": "나", "t": "하금"}, {"k": 91, "n": "55", "m": "8719", "g": "나", "t": "하금"}, {"k": 92, "n": "56", "m": "8719", "g": "나", "t": "하금"}, {"k": 93, "n": "61", "m": "82478", "g": "나", "t": "하금"}, {"k": 94, "n": "62", "m": "82478", "g": "나", "t": "하금"}, {"k": 95, "n": "63", "m": "10222", "g": "나", "t": "하금"}, {"k": 96, "n": "64", "m": "10222", "g": "나", "t": "하금"}, {"k": 97, "n": "65", "m": "10222", "g": "나", "t": "하금"}, {"k": 98, "n": "33", "m": "6014", "g": "나", "t": "하금"}, {"k": 99, "n": "68", "m": "6396", "g": "나", "t": "하금"}, {"k": 100, "n": "69", "m": "82458", "g": "나", "t": "하금"}, {"k": 101, "n": "70", "m": "82458", "g": "나", "t": "하금"}, {"k": 102, "n": "71", "m": "36104", "g": "나", "t": "하금"}, {"k": 103, "n": "72", "m": "36104", "g": "나", "t": "하금"}, {"k": 104, "n": "73", "m": "82612", "g": "나", "t": "하금"}, {"k": 105, "n": "74", "m": "82612", "g": "나", "t": "하금"}, {"k": 106, "n": "75", "m": "82612", "g": "나", "t": "하금"}, {"k": 107, "n": "1", "m": "00661", "g": "다", "t": "TR"}, {"k": 108, "n": "2", "m": "00661", "g": "다", "t": "TR"}, {"k": 109, "n": "18", "m": "0994", "g": "다", "t": "TR"}, {"k": 110, "n": "19", "m": "0994", "g": "다", "t": "TR"}, {"k": 111, "n": "40", "m": "0761", "g": "다", "t": "TR"}, {"k": 112, "n": "41", "m": "0761", "g": "다", "t": "TR"}, {"k": 113, "n": "3", "m": "10920", "g": "다", "t": "TR"}, {"k": 114, "n": "4", "m": "10920", "g": "다", "t": "TR"}, {"k": 115, "n": "5", "m": "12023", "g": "다", "t": "TR"}, {"k": 116, "n": "8", "m": "12023", "g": "다", "t": "TR"}, {"k": 117, "n": "9", "m": "12023", "g": "다", "t": "TR"}, {"k": 118, "n": "15", "m": "19508", "g": "다", "t": "TR"}, {"k": 119, "n": "16", "m": "19508", "g": "다", "t": "TR"}, {"k": 120, "n": "17", "m": "19508", "g": "다", "t": "TR"}, {"k": 121, "n": "5", "m": "286", "g": "다", "t": "TR"}, {"k": 122, "n": "6", "m": "286", "g": "다", "t": "TR"}, {"k": 123, "n": "7", "m": "286", "g": "다", "t": "TR"}, {"k": 124, "n": "10", "m": "22923", "g": "다", "t": "TR"}, {"k": 125, "n": "11", "m": "22923", "g": "다", "t": "TR"}, {"k": 126, "n": "20", "m": "22692", "g": "다", "t": "TR"}, {"k": 127, "n": "23", "m": "22986", "g": "다", "t": "TR"}, {"k": 128, "n": "25", "m": "22846", "g": "다", "t": "TR"}, {"k": 129, "n": "26", "m": "22846", "g": "다", "t": "TR"}, {"k": 130, "n": "32", "m": "22913", "g": "다", "t": "TR"}, {"k": 131, "n": "33", "m": "22913", "g": "다", "t": "TR"}, {"k": 132, "n": "35", "m": "22005", "g": "다", "t": "TR"}, {"k": 133, "n": "36", "m": "22005", "g": "다", "t": "TR"}, {"k": 134, "n": "38", "m": "22914", "g": "다", "t": "TR"}, {"k": 135, "n": "39", "m": "22914", "g": "다", "t": "TR"}, {"k": 136, "n": "39", "m": "2423", "g": "다", "t": "TR"}, {"k": 137, "n": "42", "m": "23110", "g": "다", "t": "TR"}, {"k": 138, "n": "43", "m": "23110", "g": "다", "t": "TR"}, {"k": 139, "n": "44", "m": "23110", "g": "다", "t": "TR"}, {"k": 140, "n": "45", "m": "23110", "g": "다", "t": "TR"}, {"k": 141, "n": "49", "m": "21000", "g": "다", "t": "TR"}, {"k": 142, "n": "51", "m": "21001", "g": "다", "t": "TR"}, {"k": 143, "n": "52", "m": "19501", "g": "다", "t": "TR"}, {"k": 144, "n": "53", "m": "19501", "g": "다", "t": "TR"}, {"k": 145, "n": "54", "m": "19501", "g": "다", "t": "TR"}, {"k": 146, "n": "60", "m": "40140", "g": "다", "t": "TR"}, {"k": 147, "n": "66", "m": "4231", "g": "다", "t": "TR"}, {"k": 148, "n": "67", "m": "4231", "g": "다", "t": "TR"}, {"k": 149, "n": "70", "m": "4361", "g": "다", "t": "TR"}, {"k": 150, "n": "71", "m": "4361", "g": "다", "t": "TR"}, {"k": 151, "n": "72", "m": "5114", "g": "다", "t": "TR"}, {"k": 152, "n": "79", "m": "6162", "g": "다", "t": "TR"}, {"k": 153, "n": "80", "m": "6162", "g": "다", "t": "TR"}, {"k": 154, "n": "81", "m": "6747", "g": "다", "t": "TR"}, {"k": 155, "n": "83", "m": "6169", "g": "다", "t": "TR"}, {"k": 156, "n": "86", "m": "6836", "g": "다", "t": "TR"}, {"k": 157, "n": "89", "m": "6839", "g": "다", "t": "TR"}, {"k": 158, "n": "90", "m": "6843", "g": "다", "t": "TR"}, {"k": 159, "n": "91", "m": "6843", "g": "다", "t": "TR"}, {"k": 160, "n": "93", "m": "619", "g": "다", "t": "TR"}, {"k": 161, "n": "94", "m": "619", "g": "다", "t": "TR"}, {"k": 162, "n": "95", "m": "619", "g": "다", "t": "TR"}, {"k": 163, "n": "103", "m": "7235", "g": "다", "t": "TR"}, {"k": 164, "n": "104", "m": "7235", "g": "다", "t": "TR"}, {"k": 165, "n": "105", "m": "7235", "g": "다", "t": "TR"}, {"k": 166, "n": "107", "m": "7255", "g": "다", "t": "TR"}, {"k": 167, "n": "109", "m": "7536", "g": "다", "t": "TR"}, {"k": 168, "n": "110", "m": "7536", "g": "다", "t": "TR"}, {"k": 169, "n": "116", "m": "7893", "g": "다", "t": "TR"}, {"k": 170, "n": "117", "m": "7912", "g": "다", "t": "TR"}, {"k": 171, "n": "101", "m": "8718", "g": "다", "t": "TR"}, {"k": 172, "n": "102", "m": "8718", "g": "다", "t": "TR"}, {"k": 173, "n": "113", "m": "82536", "g": "다", "t": "TR"}, {"k": 174, "n": "114", "m": "82536", "g": "다", "t": "TR"}, {"k": 175, "n": "118", "m": "82481", "g": "다", "t": "TR"}, {"k": 176, "n": "119", "m": "82481", "g": "다", "t": "TR"}, {"k": 177, "n": "120", "m": "82481", "g": "다", "t": "TR"}, {"k": 178, "n": "122", "m": "82469", "g": "다", "t": "TR"}, {"k": 179, "n": "123", "m": "82469", "g": "다", "t": "TR"}, {"k": 180, "n": "124", "m": "82469", "g": "다", "t": "TR"}, {"k": 181, "n": "125", "m": "82483", "g": "다", "t": "TR"}, {"k": 182, "n": "126", "m": "82483", "g": "다", "t": "TR"}, {"k": 183, "n": "46", "m": "82461", "g": "다", "t": "TR"}, {"k": 184, "n": "47", "m": "82461", "g": "다", "t": "TR"}, {"k": 185, "n": "92", "m": "9285", "g": "다", "t": "TR"}, {"k": 186, "n": "93", "m": "9285", "g": "다", "t": "TR"}, {"k": 187, "n": "94", "m": "9251", "g": "다", "t": "TR"}, {"k": 188, "n": "95", "m": "9258", "g": "다", "t": "TR"}, {"k": 189, "n": "59", "m": "98C21", "g": "다", "t": "TR"}, {"k": 190, "n": "58", "m": "98300", "g": "다", "t": "TR"}, {"k": 191, "n": "57", "m": "98315", "g": "다", "t": "TR"}, {"k": 192, "n": "61", "m": "9703", "g": "다", "t": "TR"}, {"k": 193, "n": "62", "m": "9704", "g": "다", "t": "TR"}, {"k": 194, "n": "63", "m": "9704", "g": "다", "t": "TR"}, {"k": 195, "n": "64", "m": "9704", "g": "다", "t": "TR"}, {"k": 196, "n": "65", "m": "9704", "g": "다", "t": "TR"}, {"k": 197, "n": "68", "m": "9701", "g": "다", "t": "TR"}, {"k": 198, "n": "69", "m": "9701", "g": "다", "t": "TR"}, {"k": 199, "n": "76", "m": "9702", "g": "다", "t": "TR"}, {"k": 200, "n": "50", "m": "9750", "g": "다", "t": "TR"}, {"k": 201, "n": "48", "m": "6846", "g": "다", "t": "TR"}, {"k": 202, "n": "81", "m": "6845", "g": "다", "t": "TR"}, {"k": 203, "n": "84", "m": "6836", "g": "다", "t": "TR"}, {"k": 204, "n": "130", "m": "19500", "g": "다", "t": "TR"}, {"k": 205, "n": "131", "m": "19500", "g": "다", "t": "TR"}, {"k": 206, "n": "132", "m": "19500", "g": "다", "t": "TR"}, {"k": 207, "n": "128", "m": "16944", "g": "다", "t": "TR"}, {"k": 208, "n": "138", "m": "00701", "g": "다", "t": "TR"}, {"k": 209, "n": "139", "m": "00701", "g": "다", "t": "TR"}, {"k": 210, "n": "140", "m": "00701", "g": "다", "t": "TR"}, {"k": 211, "n": "141", "m": "01044", "g": "다", "t": "TR"}, {"k": 212, "n": "142", "m": "01044", "g": "다", "t": "TR"}, {"k": 213, "n": "143", "m": "01044", "g": "다", "t": "TR"}, {"k": 214, "n": "144", "m": "01044", "g": "다", "t": "TR"}, {"k": 215, "n": "145", "m": "22024", "g": "다", "t": "TR"}, {"k": 216, "n": "146", "m": "22024", "g": "다", "t": "TR"}, {"k": 217, "n": "147", "m": "5123", "g": "다", "t": "TR"}, {"k": 218, "n": "148", "m": "5123", "g": "다", "t": "TR"}, {"k": 219, "n": "149", "m": "01508", "g": "다", "t": "TR"}, {"k": 220, "n": "150", "m": "2511", "g": "다", "t": "TR"}, {"k": 221, "n": "151", "m": "2511", "g": "다", "t": "TR"}, {"k": 222, "n": "152", "m": "2511", "g": "다", "t": "TR"}, {"k": 223, "n": "153", "m": "84616", "g": "다", "t": "TR"}, {"k": 224, "n": "154", "m": "84616", "g": "다", "t": "TR"}, {"k": 225, "n": "155", "m": "84616", "g": "다", "t": "TR"}, {"k": 226, "n": "152", "m": "07523", "g": "다", "t": "TR"}, {"k": 227, "n": "1", "m": "304", "g": "물템", "t": "울템"}, {"k": 228, "n": "2", "m": "304", "g": "물템", "t": "울템"}, {"k": 229, "n": "3", "m": "304", "g": "물템", "t": "울템"}, {"k": 230, "n": "4", "m": "305", "g": "물템", "t": "울템"}, {"k": 231, "n": "5", "m": "305", "g": "물템", "t": "울템"}, {"k": 232, "n": "6", "m": "305", "g": "물템", "t": "울템"}, {"k": 233, "n": "7", "m": "306", "g": "물템", "t": "울템"}, {"k": 234, "n": "8", "m": "306", "g": "물템", "t": "울템"}, {"k": 235, "n": "9", "m": "306", "g": "물템", "t": "울템"}, {"k": 236, "n": "10", "m": "306", "g": "물템", "t": "울템"}, {"k": 237, "n": "11", "m": "307", "g": "물템", "t": "울템"}, {"k": 238, "n": "12", "m": "307", "g": "물템", "t": "울템"}, {"k": 239, "n": "13", "m": "307", "g": "물템", "t": "울템"}, {"k": 240, "n": "14", "m": "307", "g": "물템", "t": "울템"}];
+const cardsEl = document.getElementById('cards');
+const q = document.getElementById('q');
+const clr = document.getElementById('clr');
+const cnt = document.getElementById('cnt');
+const tot = document.getElementById('tot');
+const empty = document.getElementById('empty');
+const toast = document.getElementById('toast');
+const sheet = document.getElementById('sheet');
+const backdrop = document.getElementById('backdrop');
+const err = document.getElementById('err');
+
+function getQty(k){
+  const v = localStorage.getItem('sq:' + k);
+  const x = v === null ? 0 : parseInt(v, 10);
+  return isNaN(x) ? 0 : x;
+}
+function setQty(k, v){ if (v < 0) v = 0; if (v > 9999) v = 9999; localStorage.setItem('sq:' + k, String(v)); }
+function getCol(k){ return localStorage.getItem('sc:' + k) || ''; }
+function setCol(k, v){ if (v === '') localStorage.removeItem('sc:' + k); else localStorage.setItem('sc:' + k, v); }
+function getAdded(){
+  try { const a = JSON.parse(localStorage.getItem('added2') || '[]'); return Array.isArray(a) ? a : []; }
+  catch(e){ return []; }
+}
+function setAdded(a){ localStorage.setItem('added2', JSON.stringify(a)); }
+function allItems(){ return BASE.concat(getAdded()); }
+
+let tt;
+function flash(msg){
+  toast.textContent = msg || '저장됨';
+  toast.classList.add('on');
+  clearTimeout(tt);
+  tt = setTimeout(()=>toast.classList.remove('on'), 1000);
+}
+
+function groupAll(items){
+  const order = [];
+  const map = new Map();
+  for (const it of items){
+    const key = (it.m || '').trim().toLowerCase() || ('_empty_' + it.k);
+    let g = map.get(key);
+    if (!g){ g = {m: it.m, items: []}; map.set(key, g); order.push(g); }
+    g.items.push(it);
+  }
+  return order;
+}
+
+function summary(){
+  let t = 0;
+  for (const it of allItems()) t += getQty(it.k);
+  tot.textContent = '총 ' + t + '개';
+}
+
+function makeRow(it, showModel){
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML =
+    '<span class="n"></span>' +
+    '<span class="t"></span>' +
+    '<span class="m"></span>' +
+    '<input class="cin" type="text" autocomplete="off" placeholder="입력" aria-label="컬러번호">' +
+    '<div class="qty">' +
+      '<button class="step minus" aria-label="줄이기">−</button>' +
+      '<input class="num" type="number" inputmode="numeric" min="0" pattern="[0-9]*" aria-label="수량">' +
+      '<button class="step plus" aria-label="늘리기">＋</button>' +
+    '</div>';
+  row.querySelector('.n').textContent = it.n;
+  row.querySelector('.t').textContent = it.t || '';
+  if (showModel){
+    row.querySelector('.m').textContent = it.m || '(미기재)';
+  }
+  const cin = row.querySelector('.cin');
+  cin.value = getCol(it.k);
+  cin.addEventListener('input', ()=>{ setCol(it.k, cin.value.trim()); });
+  cin.addEventListener('keydown', (e)=>{ if (e.key === 'Enter') cin.blur(); });
+
+  const num = row.querySelector('.num');
+  const minus = row.querySelector('.minus');
+  const plus = row.querySelector('.plus');
+  const paint = ()=>{
+    const v = getQty(it.k);
+    if (document.activeElement !== num) num.value = v;
+    num.classList.toggle('zero', v === 0);
+    minus.disabled = v === 0;
+  };
+  minus.addEventListener('click', ()=>{ setQty(it.k, getQty(it.k) - 1); paint(); summary(); });
+  plus.addEventListener('click', ()=>{ setQty(it.k, getQty(it.k) + 1); paint(); summary(); });
+  num.addEventListener('focus', ()=>{ num.select(); });
+  num.addEventListener('input', ()=>{
+    if (num.value === '') return;
+    let v = parseInt(num.value, 10);
+    if (isNaN(v) || v < 0) v = 0;
+    setQty(it.k, v);
+    num.classList.toggle('zero', getQty(it.k) === 0);
+    minus.disabled = getQty(it.k) === 0;
+    summary();
+  });
+  num.addEventListener('blur', ()=>{ num.value = getQty(it.k); });
+  num.addEventListener('keydown', (e)=>{ if (e.key === 'Enter') num.blur(); });
+  paint();
+  return row;
+}
+
+function makeCard(g){
+  const card = document.createElement('div');
+  card.className = 'card';
+  g.items.forEach((it, idx)=>{
+    card.appendChild(makeRow(it, idx === 0));
+  });
+  return card;
+}
+
+function render(){
+  const term = q.value.trim().toLowerCase().replace(/[\s\/\-]/g, '');
+  const groups = groupAll(allItems());
+  cardsEl.innerHTML = '';
+  let rows = 0, models = 0;
+  const frag = document.createDocumentFragment();
+  for (const g of groups){
+    if (term){
+      const m = g.m.toLowerCase().replace(/[\s\/\-]/g, '');
+      const hit = m.includes(term) || g.items.some(it => String(it.n).toLowerCase() === term || String(it.t || '').toLowerCase() === term);
+      if (!hit) continue;
+    }
+    frag.appendChild(makeCard(g));
+    rows += g.items.length; models++;
+  }
+  cardsEl.appendChild(frag);
+  empty.style.display = rows ? 'none' : 'block';
+  cnt.textContent = term ? (models + '개 모델 · ' + rows + '개') : ('전체 ' + models + '개 모델 · ' + rows + '개');
+  summary();
+  clr.classList.toggle('on', q.value.length > 0);
+}
+
+function openSheet(){
+  err.style.color = 'var(--red)';
+  err.textContent = '';
+  const items = allItems();
+  const maxN = items.reduce((a, it)=>{ const v = parseInt(it.n, 10); return isNaN(v) ? a : Math.max(a, v); }, 0);
+  document.getElementById('fNo').value = String(maxN + 1);
+  document.getElementById('fModel').value = '';
+  document.getElementById('fType').value = '메탈';
+  document.getElementById('fColor').value = '';
+  document.getElementById('fQty').value = '0';
+  sheet.classList.add('on'); backdrop.classList.add('on');
+  setTimeout(()=>document.getElementById('fModel').focus(), 200);
+}
+function closeSheet(){ sheet.classList.remove('on'); backdrop.classList.remove('on'); }
+
+document.getElementById('fModel').addEventListener('input', (e)=>{
+  const m = e.target.value.trim().replace(/\s/g, '').toLowerCase();
+  if (!m){ err.textContent = ''; return; }
+  const matched = allItems().filter(it => (it.m || '').trim().toLowerCase() === m);
+  if (matched.length){
+    err.style.color = 'var(--quiet)';
+    err.textContent = '기존 모델(' + matched[0].m + ' · ' + matched.length + '개)에 같은 모델로 묶여요.';
+  } else {
+    err.textContent = '';
+  }
+});
+
+document.getElementById('fab').addEventListener('click', openSheet);
+backdrop.addEventListener('click', closeSheet);
+document.getElementById('fCancel').addEventListener('click', closeSheet);
+document.getElementById('fSave').addEventListener('click', ()=>{
+  const no = document.getElementById('fNo').value.trim();
+  const model = document.getElementById('fModel').value.trim().replace(/\s/g, '');
+  const color = document.getElementById('fColor').value.trim();
+  const type = document.getElementById('fType').value;
+  const qtyRaw = document.getElementById('fQty').value;
+  let qty = parseInt(qtyRaw, 10); if (isNaN(qty) || qty < 0) qty = 0;
+  if (!no){ err.style.color = 'var(--red)'; err.textContent = '고유번호를 적어 주세요.'; return; }
+  if (!model){ err.style.color = 'var(--red)'; err.textContent = '모델번호를 적어 주세요.'; return; }
+  const items = allItems();
+  const maxK = items.reduce((a, it)=>Math.max(a, it.k), 0);
+  const nk = maxK + 1;
+  const added = getAdded();
+  added.push({k: nk, n: no, m: model, g: added.length, t: type});
+  setAdded(added);
+  if (color) setCol(nk, color);
+  if (qty > 0) setQty(nk, qty);
+  closeSheet();
+  if (q.value.trim()) q.value = model;
+  render();
+  flash('추가됨 · 고유번호 ' + no);
+});
+
+q.addEventListener('input', render);
+clr.addEventListener('click', ()=>{ q.value = ''; render(); q.focus(); });
+
+document.getElementById('bkSave').addEventListener('click', ()=>{
+  const qty = {}, col = {};
+  for (const it of allItems()){
+    const qv = getQty(it.k); if (qv > 0) qty[it.k] = qv;
+    const cv = getCol(it.k); if (cv) col[it.k] = cv;
+  }
+  const payload = { v: 1, saved_at: new Date().toISOString(), added: getAdded(), qty, col };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  const ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  a.href = url;
+  a.download = '안경테_재고_백업_' + ds + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  flash('백업 파일 저장됨');
+});
+
+const bkFile = document.getElementById('bkFile');
+document.getElementById('bkLoad').addEventListener('click', ()=>{ bkFile.value = ''; bkFile.click(); });
+bkFile.addEventListener('change', ()=>{
+  const f = bkFile.files && bkFile.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try {
+      const p = JSON.parse(String(r.result || ''));
+      if (!p || typeof p !== 'object' || (!p.qty && !p.col && !p.added)) throw new Error('bad');
+      const keysToClear = [];
+      for (let i = 0; i < localStorage.length; i++){
+        const k = localStorage.key(i);
+        if (k && (k.startsWith('sq:') || k.startsWith('sc:'))) keysToClear.push(k);
+      }
+      keysToClear.forEach(k => localStorage.removeItem(k));
+      setAdded(Array.isArray(p.added) ? p.added : []);
+      if (p.qty && typeof p.qty === 'object'){
+        for (const [k, v] of Object.entries(p.qty)) setQty(k, parseInt(v, 10) || 0);
+      }
+      if (p.col && typeof p.col === 'object'){
+        for (const [k, v] of Object.entries(p.col)) setCol(k, String(v || '').trim());
+      }
+      render();
+      flash('백업 불러오기 완료');
+    } catch(e){
+      flash('백업 파일을 읽을 수 없어요');
+    }
+  };
+  r.readAsText(f, 'utf-8');
+});
+
+render();
+</script>
+</body>
+</html>
