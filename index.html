@@ -66,6 +66,8 @@ h1{font-size:20px; font-weight:800; margin:0; letter-spacing:-.02em; color:var(-
 .erow .ecol{text-align:center}
 .erow .edel{height:38px; padding:0 10px; border:0; border-radius:8px; background:transparent; color:var(--red); font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; white-space:nowrap}
 .erow .edel:active{background:rgb(192 57 43 / .1)}
+.add-row{width:100%; height:40px; border:1px dashed var(--line); border-radius:10px; background:transparent; color:var(--text); font:inherit; font-size:14px; font-weight:700; cursor:pointer; margin-bottom:12px}
+.add-row:active{background:var(--fill)}
 .del-model{width:100%; height:44px; border:1px solid rgb(192 57 43 / .28); border-radius:12px; background:transparent; color:var(--red); font:inherit; font-size:14.5px; font-weight:700; cursor:pointer; margin-top:8px}
 .del-model:active{background:rgb(192 57 43 / .08)}
 @media (prefers-color-scheme: dark){ .ghead{background:#1F2735} }
@@ -184,6 +186,7 @@ h1{font-size:20px; font-weight:800; margin:0; letter-spacing:-.02em; color:var(-
   </div>
   <div style="font-size:13px; color:var(--quiet); font-weight:600; margin-top:4px">고유번호 · 컬러 목록</div>
   <div class="elist" id="eList"></div>
+  <button class="add-row" id="eAddRow" type="button">＋ 이 모델에 고유번호 추가</button>
   <div class="acts">
     <button class="cancel" id="eCancel" type="button">닫기</button>
     <button class="save" id="eSave" type="button">저장</button>
@@ -406,46 +409,75 @@ function openEditSheet(g){
   eModel.value = g.m || '';
   eType.value = (curItems[0] && curItems[0].t) || '메탈';
   eList.innerHTML = '';
-  for (const it of curItems){
+  const appendEditRow = (k, no, col, isNew)=>{
     const r = document.createElement('div');
     r.className = 'erow';
-    r.dataset.k = String(it.k);
+    if (isNew) r.dataset.isNew = '1';
+    else r.dataset.k = String(k);
     r.innerHTML =
       '<input class="eno" type="text" inputmode="numeric" autocomplete="off" aria-label="고유번호">' +
       '<input class="ecol" type="text" autocomplete="off" placeholder="컬러 입력" aria-label="컬러번호">' +
       '<button class="edel" type="button">삭제</button>';
-    r.querySelector('.eno').value = it.n;
-    r.querySelector('.ecol').value = getCol(it.k);
+    r.querySelector('.eno').value = no;
+    r.querySelector('.ecol').value = col;
     r.querySelector('.edel').addEventListener('click', ()=>{
+      if (isNew){ r.remove(); return; }
       if (!confirm('고유번호 ' + r.querySelector('.eno').value + '번을 삭제할까요?')) return;
       const del = getDeleted();
-      if (!del.includes(it.k)) del.push(it.k);
+      if (!del.includes(k)) del.push(k);
       setDeleted(del);
       r.remove();
       render();
-      flash('고유번호 ' + it.n + ' 삭제됨');
+      flash('고유번호 ' + no + ' 삭제됨');
       if (!eList.children.length) closeAllSheets();
     });
     eList.appendChild(r);
+    return r;
+  };
+  editingGroup.appendEditRow = appendEditRow;
+  for (const it of curItems){
+    appendEditRow(it.k, it.n, getCol(it.k), false);
   }
   esheet.classList.add('on');
   backdrop.classList.add('on');
 }
 document.getElementById('eCancel').addEventListener('click', closeAllSheets);
+document.getElementById('eAddRow').addEventListener('click', ()=>{
+  if (!editingGroup || !editingGroup.appendEditRow) return;
+  let maxN = allItems().reduce((a, it)=>{ const v = parseInt(it.n, 10); return isNaN(v) ? a : Math.max(a, v); }, 0);
+  for (const r of eList.querySelectorAll('.erow')){
+    const v = parseInt(r.querySelector('.eno').value, 10);
+    if (!isNaN(v)) maxN = Math.max(maxN, v);
+  }
+  const row = editingGroup.appendEditRow(null, String(maxN + 1), '', true);
+  row.querySelector('.ecol').focus();
+});
 document.getElementById('eSave').addEventListener('click', ()=>{
   if (!editingGroup) return;
   const newM = eModel.value.trim().replace(/\s/g, '');
   const newT = eType.value;
   if (!newM){ flash('모델번호를 적어 주세요'); return; }
+  const rows = Array.from(eList.querySelectorAll('.erow'));
+  for (const r of rows){
+    if (!r.querySelector('.eno').value.trim()){ flash('고유번호를 적어 주세요'); return; }
+  }
   const ed = getEdits();
-  for (const r of eList.querySelectorAll('.erow')){
-    const k = parseInt(r.dataset.k, 10);
+  const added = getAdded();
+  let maxK = allItems().reduce((a, it)=>Math.max(a, it.k), 0);
+  for (const r of rows){
     const newN = r.querySelector('.eno').value.trim();
     const newC = r.querySelector('.ecol').value.trim();
-    if (!newN){ flash('고유번호를 적어 주세요'); return; }
-    ed[k] = { n: newN, m: newM, t: newT };
-    setCol(k, newC);
+    if (r.dataset.isNew === '1'){
+      maxK += 1;
+      added.push({k: maxK, n: newN, m: newM, g: added.length, t: newT});
+      if (newC) setCol(maxK, newC);
+    } else {
+      const k = parseInt(r.dataset.k, 10);
+      ed[k] = { n: newN, m: newM, t: newT };
+      setCol(k, newC);
+    }
   }
+  setAdded(added);
   setEdits(ed);
   closeAllSheets();
   render();
