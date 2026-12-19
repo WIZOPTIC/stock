@@ -8,17 +8,17 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
-<meta name="theme-color" content="#162A45">
+<meta name="theme-color" content="#23272F">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="안경테 재고">
 <style>
 :root{
-  --ground:#F2F5F9; --card:#FFFFFF; --fill:#EFF3F8;
-  --text:#111C2D; --quiet:#5A6B82; --faint:#96A3B4;
-  --key:#162A45; --on-key:#FFFFFF; --red:#C0392B;
-  --brand:#162A45; --on-brand:#FFFFFF; --accent:#2563EB;
-  --chip:#E8F0FE; --chip-fg:#1D4ED8; --qty-bg:#F2F6FC;
-  --line:#DCE4EE; --row-line:#F0F4F8;
+  --ground:#F4F5F7; --card:#FFFFFF; --fill:#F2F3F5;
+  --text:#181A1F; --quiet:#686E78; --faint:#A4AAB3;
+  --key:#23272F; --on-key:#FFFFFF; --red:#C0392B;
+  --brand:#23272F; --on-brand:#FFFFFF; --accent:#23272F;
+  --chip:#ECEEF2; --chip-fg:#4B525C; --qty-bg:transparent;
+  --line:#E3E5E9; --row-line:#F0F1F4;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -55,16 +55,16 @@ h1{font-size:20px; font-weight:800; margin:0; letter-spacing:-.02em; color:var(-
 .wrap{padding:0 10px; max-width:780px; margin:0 auto}
 .cards{display:grid; gap:10px}
 .card{background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden}
-.ghead{display:flex; align-items:center; gap:8px; padding:11px 14px; background:#F6F9FC; border-bottom:1px solid var(--line)}
+.ghead{display:flex; align-items:center; gap:8px; padding:11px 14px; background:var(--card); border-bottom:1px solid var(--row-line)}
 @media (prefers-color-scheme: dark){ .ghead{background:#1F2735} }
 .gm{font-size:21px; font-weight:800; letter-spacing:-.02em; color:var(--text); white-space:nowrap; line-height:1.1}
-.gt{background:var(--chip); color:var(--chip-fg); padding:4px 10px; border-radius:7px; font-size:13px; font-weight:800; line-height:1.1; flex:none; white-space:nowrap}
-.gsum{margin-left:auto; font-size:13.5px; font-weight:800; color:var(--accent); background:var(--chip); padding:4px 10px; border-radius:999px; line-height:1.1}
-.gsum.zero{color:var(--faint); background:transparent; padding:4px 2px; font-weight:700}
+.gt{color:var(--quiet); font-size:14px; font-weight:700; line-height:1.1; flex:none; white-space:nowrap}
+.gsum{margin-left:auto; font-size:13.5px; font-weight:700; color:var(--quiet); line-height:1.1}
+.gsum.zero{color:var(--faint); font-weight:600}
 .cbody{padding:2px 14px 4px}
 .row{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:54px; padding:6px 0}
 .row + .row{border-top:1px solid var(--row-line)}
-.ncircle{min-width:30px; height:30px; padding:0 7px; border-radius:999px; background:var(--brand); color:#FFFFFF; font-size:14px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex:none; line-height:1}
+.ncircle{min-width:30px; height:30px; padding:0 7px; border-radius:999px; background:var(--chip); color:var(--text); font-size:14px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex:none; line-height:1}
 .pair{display:flex; align-items:center; gap:8px; margin-left:auto}
 .cin{width:86px; flex:none; height:38px; border:0; border-radius:10px; background:var(--fill); color:var(--text); font:inherit; font-size:15px; font-weight:700; text-align:center; padding:0 6px; outline:0; min-width:0}
 .cin::placeholder{color:var(--faint); font-weight:400; font-size:13px}
