@@ -54,12 +54,18 @@ h1{font-size:20px; font-weight:800; margin:0; letter-spacing:-.02em; color:var(-
 .meta #tot{color:var(--accent); font-weight:800}
 .wrap{padding:0 10px; max-width:780px; margin:0 auto}
 .cards{display:grid; gap:10px}
-.card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 14px 10px}
-.top-line{display:flex; align-items:center; gap:8px; padding-bottom:10px; border-bottom:1px solid var(--row-line)}
-.ncircle{min-width:30px; height:30px; padding:0 7px; border-radius:999px; background:var(--brand); color:#FFFFFF; font-size:14px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex:none; line-height:1}
+.card{background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden}
+.ghead{display:flex; align-items:center; gap:8px; padding:11px 14px; background:#F6F9FC; border-bottom:1px solid var(--line)}
+@media (prefers-color-scheme: dark){ .ghead{background:#1F2735} }
 .gm{font-size:21px; font-weight:800; letter-spacing:-.02em; color:var(--text); white-space:nowrap; line-height:1.1}
 .gt{background:var(--chip); color:var(--chip-fg); padding:4px 10px; border-radius:7px; font-size:13px; font-weight:800; line-height:1.1; flex:none; white-space:nowrap}
-.bot-line{display:flex; align-items:center; justify-content:flex-end; gap:8px; padding-top:10px}
+.gsum{margin-left:auto; font-size:13.5px; font-weight:800; color:var(--accent); background:var(--chip); padding:4px 10px; border-radius:999px; line-height:1.1}
+.gsum.zero{color:var(--faint); background:transparent; padding:4px 2px; font-weight:700}
+.cbody{padding:2px 14px 4px}
+.row{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:54px; padding:6px 0}
+.row + .row{border-top:1px solid var(--row-line)}
+.ncircle{min-width:30px; height:30px; padding:0 7px; border-radius:999px; background:var(--brand); color:#FFFFFF; font-size:14px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex:none; line-height:1}
+.pair{display:flex; align-items:center; gap:8px; margin-left:auto}
 .cin{width:86px; flex:none; height:38px; border:0; border-radius:10px; background:var(--fill); color:var(--text); font:inherit; font-size:15px; font-weight:700; text-align:center; padding:0 6px; outline:0; min-width:0}
 .cin::placeholder{color:var(--faint); font-weight:400; font-size:13px}
 .cin:focus{box-shadow:0 0 0 2px var(--accent)}
@@ -75,7 +81,8 @@ h1{font-size:20px; font-weight:800; margin:0; letter-spacing:-.02em; color:var(-
 .hint{font-size:13px; color:var(--faint); padding:12px 18px 0; line-height:1.5; max-width:760px; margin:0 auto}
 @media (min-width:760px){
   .cin{width:104px}
-  .card{padding:14px 18px 12px}
+  .ghead{padding:12px 18px}
+  .cbody{padding:2px 18px 6px}
   .gm{font-size:22px}
 }
 @media (min-width:960px){
@@ -187,22 +194,30 @@ function flash(msg){
   tt = setTimeout(()=>toast.classList.remove('on'), 1000);
 }
 
+function groupAll(items){
+  const order = [];
+  const map = new Map();
+  for (const it of items){
+    const key = (it.m || '').trim().toLowerCase() || ('_empty_' + it.k);
+    let g = map.get(key);
+    if (!g){ g = {m: it.m, items: []}; map.set(key, g); order.push(g); }
+    g.items.push(it);
+  }
+  return order;
+}
+
 function summary(){
   let t = 0;
   for (const it of allItems()) t += getQty(it.k);
   tot.textContent = '총 재고 ' + t + '개';
 }
 
-function makeItemCard(it){
-  const card = document.createElement('div');
-  card.className = 'card';
-  card.innerHTML =
-    '<div class="top-line">' +
-      '<span class="ncircle"></span>' +
-      '<span class="gm"></span>' +
-      '<span class="gt"></span>' +
-    '</div>' +
-    '<div class="bot-line">' +
+function makeRow(it, onChange){
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML =
+    '<span class="ncircle"></span>' +
+    '<div class="pair">' +
       '<input class="cin" type="text" autocomplete="off" placeholder="입력" aria-label="컬러번호">' +
       '<div class="qty">' +
         '<button class="step minus" aria-label="줄이기">−</button>' +
@@ -210,28 +225,23 @@ function makeItemCard(it){
         '<button class="step plus" aria-label="늘리기">＋</button>' +
       '</div>' +
     '</div>';
-  card.querySelector('.ncircle').textContent = it.n;
-  card.querySelector('.gm').textContent = it.m || '(미기재)';
-  const gt = card.querySelector('.gt');
-  gt.textContent = it.t || '';
-  if (!it.t) gt.style.display = 'none';
-
-  const cin = card.querySelector('.cin');
+  row.querySelector('.ncircle').textContent = it.n;
+  const cin = row.querySelector('.cin');
   cin.value = getCol(it.k);
   cin.addEventListener('input', ()=>{ setCol(it.k, cin.value.trim()); });
   cin.addEventListener('keydown', (e)=>{ if (e.key === 'Enter') cin.blur(); });
 
-  const num = card.querySelector('.num');
-  const minus = card.querySelector('.minus');
-  const plus = card.querySelector('.plus');
+  const num = row.querySelector('.num');
+  const minus = row.querySelector('.minus');
+  const plus = row.querySelector('.plus');
   const paint = ()=>{
     const v = getQty(it.k);
     if (document.activeElement !== num) num.value = v;
     num.classList.toggle('zero', v === 0);
     minus.disabled = v === 0;
   };
-  minus.addEventListener('click', ()=>{ setQty(it.k, getQty(it.k) - 1); paint(); summary(); });
-  plus.addEventListener('click', ()=>{ setQty(it.k, getQty(it.k) + 1); paint(); summary(); });
+  minus.addEventListener('click', ()=>{ setQty(it.k, getQty(it.k) - 1); paint(); summary(); onChange(); });
+  plus.addEventListener('click', ()=>{ setQty(it.k, getQty(it.k) + 1); paint(); summary(); onChange(); });
   num.addEventListener('focus', ()=>{ num.select(); });
   num.addEventListener('input', ()=>{
     if (num.value === '') return;
@@ -241,31 +251,58 @@ function makeItemCard(it){
     num.classList.toggle('zero', getQty(it.k) === 0);
     minus.disabled = getQty(it.k) === 0;
     summary();
+    onChange();
   });
   num.addEventListener('blur', ()=>{ num.value = getQty(it.k); });
   num.addEventListener('keydown', (e)=>{ if (e.key === 'Enter') num.blur(); });
   paint();
+  return row;
+}
+
+function makeCard(g){
+  const card = document.createElement('div');
+  card.className = 'card';
+  const type = (g.items[0] && g.items[0].t) || '';
+  const head = document.createElement('div');
+  head.className = 'ghead';
+  head.innerHTML = '<span class="gm"></span><span class="gt"></span><span class="gsum"></span>';
+  head.querySelector('.gm').textContent = g.m || '(미기재)';
+  const gt = head.querySelector('.gt');
+  gt.textContent = type;
+  if (!type) gt.style.display = 'none';
+  const sumEl = head.querySelector('.gsum');
+  const paintSum = ()=>{
+    const t = g.items.reduce((a, it)=>a + getQty(it.k), 0);
+    sumEl.textContent = t + '개';
+    sumEl.classList.toggle('zero', t === 0);
+  };
+  paintSum();
+  card.appendChild(head);
+  const body = document.createElement('div');
+  body.className = 'cbody';
+  g.items.forEach((it)=>body.appendChild(makeRow(it, paintSum)));
+  card.appendChild(body);
   return card;
 }
 
 function render(){
   const term = q.value.trim().toLowerCase().replace(/[\s\/\-]/g, '');
-  const items = allItems();
+  const groups = groupAll(allItems());
   cardsEl.innerHTML = '';
-  let rows = 0;
+  let rows = 0, models = 0;
   const frag = document.createDocumentFragment();
-  for (const it of items){
+  for (const g of groups){
     if (term){
-      const m = (it.m || '').toLowerCase().replace(/[\s\/\-]/g, '');
-      const hit = m.includes(term) || String(it.n).toLowerCase() === term || String(it.t || '').toLowerCase() === term;
+      const m = (g.m || '').toLowerCase().replace(/[\s\/\-]/g, '');
+      const hit = m.includes(term) || g.items.some(it => String(it.n).toLowerCase() === term || String(it.t || '').toLowerCase() === term);
       if (!hit) continue;
     }
-    frag.appendChild(makeItemCard(it));
-    rows++;
+    frag.appendChild(makeCard(g));
+    rows += g.items.length; models++;
   }
   cardsEl.appendChild(frag);
   empty.style.display = rows ? 'none' : 'block';
-  cnt.textContent = rows + '건';
+  cnt.textContent = '모델 ' + models + ' · ' + rows + '건';
   summary();
   clr.classList.toggle('on', q.value.length > 0);
 }
